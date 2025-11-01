@@ -120,7 +120,7 @@ function Typewriter() {
       }
     }, 50);
     return () => clearInterval(interval);
-  }, []);
+  }, [lines]);
 
   return <pre>{text}</pre>;
 }
