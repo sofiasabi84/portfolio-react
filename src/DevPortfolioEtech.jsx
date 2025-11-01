@@ -3,6 +3,13 @@ import { motion } from 'framer-motion';
 import { Menu, X, Mail, Code, Monitor, Cpu, Sun, Moon } from 'lucide-react';
 import emailjs from '@emailjs/browser';
 
+// Lignes pour l'animation typewriter → déplacées hors du composant pour la stabilité
+const LINES = [
+  '> Initialisation du serveur...',
+  '> Chargement du framework React...',
+  '> Compilation réussie ✅',
+  '> Déploiement sur le port 3000 🚀',
+];
 
 export default function DevPortfolioEtech() {
   const [open, setOpen] = useState(false);
@@ -30,33 +37,30 @@ export default function DevPortfolioEtech() {
   ];
 
   const packs = [
-  {
-    title: "Pack Basique",
-    icon: "🏷️",
-    desc: "Un site vitrine simple et responsive, parfait pour présenter votre activité.",
-    benefits: [
-      "Jusqu’à 3 pages (Accueil, Services, Contact)",
-      "Adapté à tous les écrans (mobile, tablette, PC)",
-      "Installation sur votre hébergement",
-    ],
-    price: "À partir de 300€",
-  },
-  {
-    title: "Pack Pro",
-    icon: "🚀",
-    desc: "Un site plus complet, optimisé pour le référencement et avec un formulaire de contact.",
-    benefits: [
-      "Pack Basique",
-      "SEO de base (titres, balises, structure)",
-      "Formulaire de contact relié à votre email",
-      "Pages supplémentaires (À propos, Réalisations, Mentions légales)",
-    ],
-    price: "À partir de 500 €",
-  },
-];
-
-
-
+    {
+      title: "Pack Basique",
+      icon: "🏷️",
+      desc: "Un site vitrine simple et responsive, parfait pour présenter votre activité.",
+      benefits: [
+        "Jusqu’à 3 pages (Accueil, Services, Contact)",
+        "Adapté à tous les écrans (mobile, tablette, PC)",
+        "Installation sur votre hébergement",
+      ],
+      price: "À partir de 300€",
+    },
+    {
+      title: "Pack Pro",
+      icon: "🚀",
+      desc: "Un site plus complet, optimisé pour le référencement et avec un formulaire de contact.",
+      benefits: [
+        "Pack Basique",
+        "SEO de base (titres, balises, structure)",
+        "Formulaire de contact relié à votre email",
+        "Pages supplémentaires (À propos, Réalisations, Mentions légales)",
+      ],
+      price: "À partir de 500 €",
+    },
+  ];
 
   useEffect(() => {
     const timer = setTimeout(() => setLoading(false), 2800);
@@ -74,56 +78,50 @@ export default function DevPortfolioEtech() {
   }, [theme]);
 
   function handleContact(e) {
-  e.preventDefault();
-  
-  emailjs.sendForm(
-    'service_n0rcc44',   // Remplace par ton service EmailJS
-    'template_1om5qe6',  // Remplace par ton template EmailJS
-    e.target,       // le formulaire HTML
-    'F4m4jZmlzbZvU1EWA'    // ta clé publique EmailJS
-  )
-  .then(() => {
-    alert('Message envoyé ✅ — merci !');
-    e.target.reset();
-  })
-  .catch(() => {
-    alert('Erreur ❌ : message non envoyé.');
-  });
-}
+    e.preventDefault();
 
-function Typewriter() {
-  const [text, setText] = useState('');
-  const lines = [
-    '> Initialisation du serveur...',
-    '> Chargement du framework React...',
-    '> Compilation réussie ✅',
-    '> Déploiement sur le port 3000 🚀',
-  ];
+    emailjs.sendForm(
+      'service_n0rcc44',   // Remplace par ton service EmailJS
+      'template_1om5qe6',  // Remplace par ton template EmailJS
+      e.target,             // le formulaire HTML
+      'F4m4jZmlzbZvU1EWA'  // ta clé publique EmailJS
+    )
+      .then(() => {
+        alert('Message envoyé ✅ — merci !');
+        e.target.reset();
+      })
+      .catch(() => {
+        alert('Erreur ❌ : message non envoyé.');
+      });
+  }
 
-  useEffect(() => {
-    let currentLine = 0;
-    let charIndex = 0;
-    let displayText = '';
-    const interval = setInterval(() => {
-      if (currentLine < lines.length) {
-        if (charIndex < lines[currentLine].length) {
-          displayText += lines[currentLine][charIndex];
-          charIndex++;
+  function Typewriter() {
+    const [text, setText] = useState('');
+
+    useEffect(() => {
+      let currentLine = 0;
+      let charIndex = 0;
+      let displayText = '';
+      const interval = setInterval(() => {
+        if (currentLine < LINES.length) {
+          if (charIndex < LINES[currentLine].length) {
+            displayText += LINES[currentLine][charIndex];
+            charIndex++;
+          } else {
+            displayText += '\n';
+            currentLine++;
+            charIndex = 0;
+          }
+          setText(displayText);
         } else {
-          displayText += '\n';
-          currentLine++;
-          charIndex = 0;
+          clearInterval(interval);
         }
-        setText(displayText);
-      } else {
-        clearInterval(interval);
-      }
-    }, 50);
-    return () => clearInterval(interval);
-  }, [lines]);
+      }, 50);
+      return () => clearInterval(interval);
+    }, []); // plus de problème d'ESLint ici
 
-  return <pre>{text}</pre>;
-}
+    return <pre>{text}</pre>;
+  }
 
   if (loading) {
     return (
@@ -132,7 +130,6 @@ function Typewriter() {
           <span className="text-lg">[ Booting Portfolio v2.1 ]</span>
         </motion.div>
 
-        {/* Use <pre> to keep formatting and avoid JSX parse issues with '>' characters */}
         <motion.pre
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
